@@ -1,0 +1,33 @@
+{
+  "name": "umbra-bnb",
+  "version": "0.1.0",
+  "description": "Umbra: private gas-sponsored transactions on BNB Chain. Every hop routed through the Nym mixnet, fail-closed.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=23.6"
+  },
+  "bin": {
+    "umbra": "bin/umbra.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "node bin/umbra.ts daemon",
+    "selftest": "node bin/umbra.ts selftest",
+    "bench": "node bin/umbra.ts bench",
+    "report": "node bin/umbra.ts report",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@nymproject/mix-dns": "^0.3.7",
+    "@nymproject/mix-fetch": "3.1.2",
+    "viem": "^2.58.14"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^5.9.3"
+  }
+}

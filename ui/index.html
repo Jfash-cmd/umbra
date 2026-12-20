@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Umbra Wallet</title>
+  <link rel="icon" href="logo.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="logo.svg" alt="" width="28" height="28" />
+      <div>
+        <div class="name">Umbra</div>
+        <div class="tag">Every hop of your transaction, in the shadow.</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="pill" id="network">connecting…</span>
+      <div class="tunnels" id="tunnels" title="Nym tunnels: one per identity, each with its own exit"></div>
+      <label class="privacy">
+        <input type="checkbox" id="privacy" checked />
+        <span class="switch"></span>
+        <span class="privacy-label" id="privacyLabel">Privacy on</span>
+      </label>
+    </div>
+  </header>
+
+  <div class="banner off" id="offBanner" hidden>
+    Privacy off: this is a comparison mode. Requests go straight to each server from your real IP. Umbra never falls back to this on its own.
+  </div>
+
+  <main>
+    <section class="col">
+      <div class="card wallet">
+        <div class="card-head"><h2>Wallet</h2><span class="muted small">testnet only</span></div>
+        <div class="addr-row">
+          <code id="address">…</code>
+          <button class="ghost small" id="copyAddr" type="button">Copy</button>
+        </div>
+        <div class="balance"><span id="balance">–</span> <span class="sym" id="symbol"></span></div>
+        <div class="muted small" id="usd">&nbsp;</div>
+        <div class="row gap">
+          <button class="ghost" id="refresh" type="button">Refresh balance</button>
+          <a class="ghost btn" id="faucet" href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noopener noreferrer">Get tBNB</a>
+        </div>
+      </div>
+
+      <form class="card send" id="sendForm" autocomplete="off">
+        <div class="card-head"><h2>Send</h2><span class="muted small" id="sponsorInfo"></span></div>
+        <label>To <span class="muted small">(0x address or name.bnb)</span>
+          <input id="to" required placeholder="0x… or alice.bnb" spellcheck="false" />
+        </label>
+        <label>Amount
+          <div class="amount"><input id="amount" required inputmode="decimal" value="0" /><span class="sym" id="symbol2"></span></div>
+        </label>
+        <label class="check"><input type="checkbox" id="sponsored" checked /> Gas-free with MegaFuel when a policy covers it</label>
+        <button class="primary" id="sendBtn" type="submit">Send privately</button>
+        <div class="result" id="result" hidden></div>
+      </form>
+
+      <div class="card journey">
+        <div class="card-head"><h2>Transaction journey</h2><span class="muted small">each hop and the tunnel it used</span></div>
+        <ol id="steps"></ol>
+      </div>
+    </section>
+
+    <section class="col wide">
+      <div class="card flows">
+        <div class="card-head">
+          <h2>Live network flows</h2>
+          <div class="legend">
+            <label class="check small-check"><input type="checkbox" id="showBoot" /> Nym bootstrap (<span id="bootCount">0</span>)</label>
+            <span class="badge mixnet">mixnet</span><span class="badge clearnet">clearnet</span><span class="badge blocked">blocked</span>
+          </div>
+        </div>
+        <div class="stats" id="stats"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time</th><th>Flow</th><th>Destination</th><th>Route</th><th>Identity</th><th class="num">Latency</th></tr></thead>
+            <tbody id="flowRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card tools">
+        <div class="card-head"><h2>Prove it</h2></div>
+        <div class="row gap wrap">
+          <button class="ghost" id="echoBtn" type="button">Check what IP servers see</button>
+          <button class="ghost" id="reportBtn" type="button">Generate routing report</button>
+          <button class="ghost" id="clearBtn" type="button">Clear flows</button>
+        </div>
+        <div id="echo" class="echo" hidden></div>
+        <div class="muted small proxy">Use Umbra from any wallet or agent: set its RPC URL to <code id="proxyUrl">…</code></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="reportDialog">
+    <div class="dialog-head"><h2>Routing report</h2><button class="ghost small" id="closeReport" type="button">Close</button></div>
+    <div class="muted small" id="reportPath"></div>
+    <pre id="reportBody"></pre>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
