@@ -19,7 +19,7 @@
     "bench": "node bin/umbra.ts bench",
     "report": "node bin/umbra.ts report",
     "typecheck": "tsc --noEmit",
-    "test": "node --test test/"
+    "test": "node --test \"test/**/*.test.ts\""
   },
   "dependencies": {
     "@nymproject/mix-dns": "^0.3.7",
