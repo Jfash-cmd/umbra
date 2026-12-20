@@ -9,13 +9,14 @@ import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatEther, parseEther } from 'viem';
 import { ledger } from './ledger.ts';
+import { guardSelfTest } from './guard.ts';
 import { createRuntime } from './runtime.ts';
 import { IDENTITY, NETWORKS } from './config.ts';
 import type { Umbra } from './umbra.ts';
 
 const UI_DIR = fileURLToPath(new URL('../ui/', import.meta.url));
-const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
-const CSP = "default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const CSP = "default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
 export async function startDaemon(port = Number(process.env.UMBRA_PORT ?? 7077)) {
   const rt = createRuntime();
@@ -119,6 +120,7 @@ export async function startDaemon(port = Number(process.env.UMBRA_PORT ?? 7077))
       }
     }
     if (path === '/api/echo') return send(res, 200, await rt.echo());
+    if (path === '/api/guard') return send(res, 200, await guardSelfTest());
     if (path === '/api/report') {
       const r = await rt.report();
       return send(res, 200, { markdown: r.markdown, path: r.path });

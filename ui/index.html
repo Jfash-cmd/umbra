@@ -3,106 +3,156 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Umbra Wallet</title>
+  <title>umbra · send in the shadows</title>
   <link rel="icon" href="logo.svg" />
+  <link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <img src="logo.svg" alt="" width="28" height="28" />
-      <div>
-        <div class="name">Umbra</div>
-        <div class="tag">Every hop of your transaction, in the shadow.</div>
+  <div class="sky" aria-hidden="true"></div>
+
+  <nav class="nav">
+    <a class="wordmark" href="#top">umbra</a>
+    <div class="nav-right">
+      <span class="chip" id="network">connecting…</span>
+      <span class="chip tunnels-chip" id="tunnelChip"><span class="dot"></span><span id="tunnelText">starting tunnels</span></span>
+      <label class="switch-pill" title="Turn privacy off to compare: requests go straight from your real IP">
+        <input type="checkbox" id="privacy" checked />
+        <span class="track"><span class="knob"></span></span>
+        <span id="privacyLabel">privacy on</span>
+      </label>
+      <a class="pill-btn" href="#send">send privately</a>
+    </div>
+  </nav>
+
+  <div class="exposed-banner" id="offBanner" hidden>
+    privacy is off. this is comparison mode: every request below goes straight from your real ip. umbra never does this on its own.
+  </div>
+
+  <header class="hero" id="top">
+    <div class="eclipse" aria-hidden="true"><div class="corona"></div><div class="moon"></div></div>
+    <h1 class="display">umbra</h1>
+    <p class="lead">send in the shadows.</p>
+    <p class="sub">every hop of your bnb transaction, routed through the nym mixnet.</p>
+
+    <div class="glass wallet">
+      <div class="label">YOUR WALLET · <span id="netShort">BSC TESTNET</span></div>
+      <div class="balance"><span id="balance">–</span> <span class="sym" id="symbol">tBNB</span></div>
+      <div class="usd" id="usd">&nbsp;</div>
+      <button class="addr" id="copyAddr" type="button" title="copy address"><code id="address">…</code><span class="copy-hint" id="copyHint">copy</span></button>
+      <div class="wallet-actions">
+        <button class="glass-btn" id="refresh" type="button">refresh</button>
+        <a class="pill-btn" href="#send">send privately</a>
       </div>
     </div>
-    <div class="top-right">
-      <span class="pill" id="network">connecting…</span>
-      <div class="tunnels" id="tunnels" title="Nym tunnels: one per identity, each with its own exit"></div>
-      <label class="privacy">
-        <input type="checkbox" id="privacy" checked />
-        <span class="switch"></span>
-        <span class="privacy-label" id="privacyLabel">Privacy on</span>
-      </label>
+
+    <div class="fund" id="fund" hidden>
+      <div class="label">EMPTY WALLET</div>
+      <p>this testnet wallet has no tBNB yet. copy the address above and grab some from the faucet to send for real.</p>
+      <a class="glass-btn" href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noopener noreferrer">open bnb testnet faucet ↗</a>
     </div>
   </header>
 
-  <div class="banner off" id="offBanner" hidden>
-    Privacy off: this is a comparison mode. Requests go straight to each server from your real IP. Umbra never falls back to this on its own.
-  </div>
-
   <main>
-    <section class="col">
-      <div class="card wallet">
-        <div class="card-head"><h2>Wallet</h2><span class="muted small">testnet only</span></div>
-        <div class="addr-row">
-          <code id="address">…</code>
-          <button class="ghost small" id="copyAddr" type="button">Copy</button>
-        </div>
-        <div class="balance"><span id="balance">–</span> <span class="sym" id="symbol"></span></div>
-        <div class="muted small" id="usd">&nbsp;</div>
-        <div class="row gap">
-          <button class="ghost" id="refresh" type="button">Refresh balance</button>
-          <a class="ghost btn" id="faucet" href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noopener noreferrer">Get tBNB</a>
-        </div>
-      </div>
+    <section class="section" id="send">
+      <h2 class="headline">send privately.<span>nobody along the way learns who you are.</span></h2>
+      <div class="send-grid">
+        <form class="glass send-card" id="sendForm" autocomplete="off">
+          <label class="field">
+            <span class="label">TO</span>
+            <input id="to" required placeholder="0x… or alice.bnb" spellcheck="false" />
+            <span class="hint" id="toHint">an address or a .bnb name. names are looked up privately.</span>
+          </label>
+          <label class="field">
+            <span class="label">AMOUNT</span>
+            <div class="amount-row"><input id="amount" required inputmode="decimal" value="0" /><span class="sym" id="symbol2">tBNB</span></div>
+            <div class="quick" id="quick"><button type="button" data-v="0">0</button><button type="button" data-v="0.001">0.001</button><button type="button" data-v="0.01">0.01</button><button type="button" data-v="max">max</button></div>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="sponsored" checked />
+            <span class="mini-track"><span class="mini-knob"></span></span>
+            <span><b>gas-free</b> with megafuel <span class="hint" id="sponsorInfo"></span></span>
+          </label>
+          <button class="pill-btn big" id="sendBtn" type="submit">send privately</button>
+          <div class="result" id="result" hidden></div>
+        </form>
 
-      <form class="card send" id="sendForm" autocomplete="off">
-        <div class="card-head"><h2>Send</h2><span class="muted small" id="sponsorInfo"></span></div>
-        <label>To <span class="muted small">(0x address or name.bnb)</span>
-          <input id="to" required placeholder="0x… or alice.bnb" spellcheck="false" />
-        </label>
-        <label>Amount
-          <div class="amount"><input id="amount" required inputmode="decimal" value="0" /><span class="sym" id="symbol2"></span></div>
-        </label>
-        <label class="check"><input type="checkbox" id="sponsored" checked /> Gas-free with MegaFuel when a policy covers it</label>
-        <button class="primary" id="sendBtn" type="submit">Send privately</button>
-        <div class="result" id="result" hidden></div>
-      </form>
-
-      <div class="card journey">
-        <div class="card-head"><h2>Transaction journey</h2><span class="muted small">each hop and the tunnel it used</span></div>
-        <ol id="steps"></ol>
+        <div class="journey">
+          <div class="journey-head"><span class="label">THE JOURNEY</span><span class="hint" id="journeyHint">seven hops. each one would leak something in the clear.</span></div>
+          <ol class="hops" id="steps"></ol>
+        </div>
       </div>
     </section>
 
-    <section class="col wide">
-      <div class="card flows">
-        <div class="card-head">
-          <h2>Live network flows</h2>
-          <div class="legend">
-            <label class="check small-check"><input type="checkbox" id="showBoot" /> Nym bootstrap (<span id="bootCount">0</span>)</label>
-            <span class="badge mixnet">mixnet</span><span class="badge clearnet">clearnet</span><span class="badge blocked">blocked</span>
+    <section class="section">
+      <h2 class="headline">who sees what.<span>four identities, four exits. none of them is you.</span></h2>
+      <div class="tiles" id="identities"></div>
+      <div class="center"><button class="glass-btn" id="echoBtn" type="button">check what servers see</button></div>
+    </section>
+
+    <section class="section">
+      <h2 class="headline">every connection, live.<span>if it leaves this machine, it shows up here.</span></h2>
+      <div class="stats" id="stats"></div>
+      <div class="glass flows">
+        <div class="flows-bar">
+          <div class="filters" id="filters">
+            <button type="button" class="on" data-f="all">all</button>
+            <button type="button" data-f="mixnet">mixnet</button>
+            <button type="button" data-f="blocked">blocked</button>
+            <button type="button" data-f="clearnet">clearnet</button>
           </div>
+          <label class="check"><input type="checkbox" id="showBoot" /> show nym bootstrap (<span id="bootCount">0</span>)</label>
         </div>
-        <div class="stats" id="stats"></div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Time</th><th>Flow</th><th>Destination</th><th>Route</th><th>Identity</th><th class="num">Latency</th></tr></thead>
+            <thead><tr><th>time</th><th>flow</th><th>destination</th><th>route</th><th>identity</th><th class="num">latency</th></tr></thead>
             <tbody id="flowRows"></tbody>
           </table>
+          <div class="empty" id="flowsEmpty">no connections yet. refresh your balance or send something.</div>
         </div>
       </div>
+    </section>
 
-      <div class="card tools">
-        <div class="card-head"><h2>Prove it</h2></div>
-        <div class="row gap wrap">
-          <button class="ghost" id="echoBtn" type="button">Check what IP servers see</button>
-          <button class="ghost" id="reportBtn" type="button">Generate routing report</button>
-          <button class="ghost" id="clearBtn" type="button">Clear flows</button>
+    <section class="section">
+      <h2 class="headline">prove it.<span>don't trust the ui. check it.</span></h2>
+      <div class="tiles three">
+        <div class="glass tile">
+          <div class="label">LEAK GUARD</div>
+          <div class="big" id="guardBig">–</div>
+          <p>every way node can open a connection is blocked inside umbra. try them all.</p>
+          <button class="glass-btn" id="guardBtn" type="button">run the leak test</button>
         </div>
-        <div id="echo" class="echo" hidden></div>
-        <div class="muted small proxy">Use Umbra from any wallet or agent: set its RPC URL to <code id="proxyUrl">…</code></div>
+        <div class="glass tile">
+          <div class="label">ROUTING REPORT</div>
+          <div class="big">auto</div>
+          <p>flow coverage, ip check, bypass proof, os socket audit and latency. written from real traffic.</p>
+          <button class="glass-btn" id="reportBtn" type="button">generate report</button>
+        </div>
+        <div class="glass tile">
+          <div class="label">BRING YOUR OWN WALLET</div>
+          <div class="big">rpc</div>
+          <p>point metamask, a script or an ai agent here and it gets the same protection.</p>
+          <button class="addr small" id="copyProxy" type="button"><code id="proxyUrl">…</code><span class="copy-hint">copy</span></button>
+        </div>
       </div>
+      <div class="guard-list" id="guardList" hidden></div>
     </section>
   </main>
 
+  <footer class="foot">
+    <span class="wordmark small">umbra</span>
+    <span>built on the nym mixnet and bnb chain · testnet only · keys never leave this machine</span>
+  </footer>
+
   <dialog id="reportDialog">
-    <div class="dialog-head"><h2>Routing report</h2><button class="ghost small" id="closeReport" type="button">Close</button></div>
-    <div class="muted small" id="reportPath"></div>
-    <pre id="reportBody"></pre>
+    <div class="dialog-head">
+      <div><div class="label">ROUTING REPORT</div><div class="hint" id="reportPath"></div></div>
+      <div class="row"><button class="glass-btn" id="downloadReport" type="button">download .md</button><button class="glass-btn" id="closeReport" type="button">close</button></div>
+    </div>
+    <article class="md" id="reportBody"></article>
   </dialog>
 
+  <div class="toasts" id="toasts"></div>
   <script src="app.js"></script>
 </body>
 </html>
