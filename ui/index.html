@@ -3,151 +3,379 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>umbra · send in the shadows</title>
+  <title>Umbra · Private Transactions on BNB Chain</title>
   <link rel="icon" href="logo.svg" />
-  <link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="sky" aria-hidden="true"></div>
+  <div class="frame-v" aria-hidden="true"><i></i><i></i></div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
 
-  <nav class="nav">
-    <a class="wordmark" href="#top">umbra</a>
-    <div class="nav-right">
-      <span class="chip" id="network">connecting…</span>
-      <span class="chip tunnels-chip" id="tunnelChip"><span class="dot"></span><span id="tunnelText">starting tunnels</span></span>
-      <label class="switch-pill" title="Turn privacy off to compare: requests go straight from your real IP">
+  <!-- ===================== TOP BAR ===================== -->
+  <nav class="topbar">
+    <a class="logo" href="#top"><span class="mark" aria-hidden="true"><i></i></span>Umbra</a>
+    <div class="links mono">
+      <a href="#what">WHAT IS UMBRA</a><a href="#how">HOW IT WORKS</a><a href="#send">SEND</a><a href="#identities-sec">ROUTES</a><a href="#flows">ACTIVITY</a><a href="#proof">PROOF</a>
+    </div>
+    <div class="controls">
+      <span class="ctl mono" id="tunnelChip"><span class="dot"></span><span id="tunnelText">STARTING UP</span></span>
+      <label class="ctl switch mono" title="Turn this off to compare. Your wallet will then connect directly, using your real IP address.">
         <input type="checkbox" id="privacy" checked />
         <span class="track"><span class="knob"></span></span>
-        <span id="privacyLabel">privacy on</span>
+        <span id="privacyLabel">PRIVACY ON</span>
       </label>
-      <a class="pill-btn" href="#send">send privately</a>
     </div>
   </nav>
+  <div class="exposed-banner mono" id="offBanner" hidden>PRIVACY IS OFF · YOUR WALLET IS CONNECTING DIRECTLY, WITH YOUR REAL IP ADDRESS</div>
 
-  <div class="exposed-banner" id="offBanner" hidden>
-    privacy is off. this is comparison mode: every request below goes straight from your real ip. umbra never does this on its own.
-  </div>
-
+  <!-- ===================== HERO ===================== -->
   <header class="hero" id="top">
-    <div class="eclipse" aria-hidden="true"><div class="corona"></div><div class="moon"></div></div>
-    <h1 class="display">umbra</h1>
-    <p class="lead">send in the shadows.</p>
-    <p class="sub">every hop of your bnb transaction, routed through the nym mixnet.</p>
-
-    <div class="glass wallet">
-      <div class="label">YOUR WALLET · <span id="netShort">BSC TESTNET</span></div>
-      <div class="balance"><span id="balance">–</span> <span class="sym" id="symbol">tBNB</span></div>
-      <div class="usd" id="usd">&nbsp;</div>
-      <button class="addr" id="copyAddr" type="button" title="copy address"><code id="address">…</code><span class="copy-hint" id="copyHint">copy</span></button>
-      <div class="wallet-actions">
-        <button class="glass-btn" id="refresh" type="button">refresh</button>
-        <a class="pill-btn" href="#send">send privately</a>
+    <div class="hero-copy">
+      <div class="eyebrow mono" data-reveal>PRIVATE PAYMENTS <span class="dim">· <span id="network">BNB CHAIN</span></span><span id="netShort" hidden></span></div>
+      <h1 class="display" data-split>Send crypto without revealing who you are.</h1>
+      <p class="lede" data-reveal>
+        <b>Umbra is a crypto wallet for BNB Chain that keeps your identity private.</b>
+        With a normal wallet, the companies your wallet connects to can see your IP address, which points to your home internet,
+        and match it to your wallet. Umbra passes all of your wallet's traffic through Nym, a privacy network,
+        so those companies never find out the wallet is yours.
+      </p>
+      <div class="cta" data-reveal>
+        <a class="btn" href="#send">Send privately</a>
+        <a class="btn ghost" href="#what">What is Umbra?</a>
       </div>
     </div>
 
-    <div class="fund" id="fund" hidden>
-      <div class="label">EMPTY WALLET</div>
-      <p>this testnet wallet has no tBNB yet. copy the address above and grab some from the faucet to send for real.</p>
-      <a class="glass-btn" href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noopener noreferrer">open bnb testnet faucet ↗</a>
+    <!-- live "what the server sees" receipts -->
+    <div class="hero-visual" data-reveal>
+      <div class="receipt bad">
+        <div class="receipt-head"><span class="tag">WITHOUT UMBRA</span><span class="mono micro">WHAT THE COMPANY SEES</span></div>
+        <dl>
+          <div><dt>Your IP address</dt><dd class="mono" id="seeReal">your real IP</dd></div>
+          <div><dt>Your wallet</dt><dd class="mono" id="seeWalletA">0x…</dd></div>
+          <div><dt>Can they tell it's you?</dt><dd><span class="pill rose">Yes</span></dd></div>
+        </dl>
+      </div>
+      <div class="receipt-arrow mono" aria-hidden="true"><span></span>PASSED THROUGH 5 NYM COMPUTERS<span></span></div>
+      <div class="receipt good">
+        <div class="receipt-head"><span class="tag">WITH UMBRA</span><span class="mono micro">WHAT THE COMPANY SEES</span></div>
+        <dl>
+          <div><dt>Your IP address</dt><dd class="mono" id="seeExit">a shared Nym one</dd></div>
+          <div><dt>Your wallet</dt><dd class="mono" id="seeWalletB">0x…</dd></div>
+          <div><dt>Can they tell it's you?</dt><dd><span class="pill">No</span></dd></div>
+        </dl>
+      </div>
+      <p class="mono micro live-note"><span class="dot up"></span> THESE ARE YOUR REAL, LIVE RESULTS</p>
     </div>
   </header>
 
-  <main>
-    <section class="section" id="send">
-      <h2 class="headline">send privately.<span>nobody along the way learns who you are.</span></h2>
-      <div class="send-grid">
-        <form class="glass send-card" id="sendForm" autocomplete="off">
-          <label class="field">
-            <span class="label">TO</span>
-            <input id="to" required placeholder="0x… or alice.bnb" spellcheck="false" />
-            <span class="hint" id="toHint">an address or a .bnb name. names are looked up privately.</span>
-          </label>
-          <label class="field">
-            <span class="label">AMOUNT</span>
-            <div class="amount-row"><input id="amount" required inputmode="decimal" value="0" /><span class="sym" id="symbol2">tBNB</span></div>
-            <div class="quick" id="quick"><button type="button" data-v="0">0</button><button type="button" data-v="0.001">0.001</button><button type="button" data-v="0.01">0.01</button><button type="button" data-v="max">max</button></div>
-          </label>
-          <label class="toggle-row">
-            <input type="checkbox" id="sponsored" checked />
-            <span class="mini-track"><span class="mini-knob"></span></span>
-            <span><b>gas-free</b> with megafuel <span class="hint" id="sponsorInfo"></span></span>
-          </label>
-          <button class="pill-btn big" id="sendBtn" type="submit">send privately</button>
-          <div class="result" id="result" hidden></div>
-        </form>
-
-        <div class="journey">
-          <div class="journey-head"><span class="label">THE JOURNEY</span><span class="hint" id="journeyHint">seven hops. each one would leak something in the clear.</span></div>
-          <ol class="hops" id="steps"></ol>
-        </div>
+  <!-- ===================== 00 WHAT IS UMBRA ===================== -->
+  <section class="sec" id="what">
+    <div class="sec-head" data-reveal>
+      <div class="sec-label mono"><span>00</span>WHAT IS UMBRA</div>
+      <div>
+        <h2 class="h2">Umbra, in plain words.</h2>
+        <p class="sec-lede">Payments on a blockchain are public. Anyone can see that a wallet sent money. What nobody should be able to see is that the wallet belongs to you. Umbra makes sure of that.</p>
       </div>
-    </section>
+    </div>
+    <div class="frame">
+      <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
+      <div class="explain" data-stagger>
+        <article class="panel ex" data-reveal>
+          <span class="tag">WHAT IS IT?</span>
+          <h3>A crypto wallet that protects your identity.</h3>
+          <p>Umbra runs on your own computer. You can check your balance and send BNB, just like any other wallet. Your private key never leaves your computer.</p>
+        </article>
+        <article class="panel ex" data-reveal>
+          <span class="tag">WHAT IS THE PROBLEM?</span>
+          <h3>Normal wallets give away your IP address.</h3>
+          <p>To work, every wallet has to talk to companies on the internet. Those companies see your IP address, a number that points to your home internet connection, and can save it next to your wallet. After that, your wallet is no longer anonymous.</p>
+        </article>
+        <article class="panel ex" data-reveal>
+          <span class="tag">WHAT DOES UMBRA DO?</span>
+          <h3>It hides where your wallet's messages come from.</h3>
+          <p>Before anything leaves your computer, Umbra sends it through five computers in the Nym privacy network, run by different people around the world. The company at the other end only sees the last one, a computer shared by thousands of Nym users. It can't tell which of them you are.</p>
+        </article>
+        <article class="panel ex" data-reveal>
+          <span class="tag">WHAT DOESN'T IT HIDE?</span>
+          <h3>The payment itself is still public.</h3>
+          <p>The amount, and which wallet paid which, are always visible on the blockchain. Umbra hides the person behind the wallet, not the payment.</p>
+        </article>
+      </div>
+      <div class="panel ex-sum" data-reveal>
+        <span class="tag">IN SHORT</span>
+        <p>You use crypto as normal. <b>Nobody can link your wallet to you or to where you live.</b></p>
+      </div>
+    </div>
+  </section>
 
-    <section class="section">
-      <h2 class="headline">who sees what.<span>four identities, four exits. none of them is you.</span></h2>
-      <div class="tiles" id="identities"></div>
-      <div class="center"><button class="glass-btn" id="echoBtn" type="button">check what servers see</button></div>
-    </section>
-
-    <section class="section">
-      <h2 class="headline">every connection, live.<span>if it leaves this machine, it shows up here.</span></h2>
-      <div class="stats" id="stats"></div>
-      <div class="glass flows">
-        <div class="flows-bar">
-          <div class="filters" id="filters">
-            <button type="button" class="on" data-f="all">all</button>
-            <button type="button" data-f="mixnet">mixnet</button>
-            <button type="button" data-f="blocked">blocked</button>
-            <button type="button" data-f="clearnet">clearnet</button>
+  <!-- ===================== LIVE OVERVIEW ===================== -->
+  <section class="sec" id="overview">
+    <div class="sec-head" data-reveal>
+      <div class="sec-label mono"><span>01</span>YOUR WALLET</div>
+      <div><h2 class="h2">Your wallet, right now.</h2><p class="sec-lede">Your balance and how well your privacy is working. These numbers update as you use Umbra.</p></div>
+    </div>
+    <div class="frame">
+      <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
+      <div class="bento overview" data-stagger>
+        <article class="panel p-tall" id="wallet" data-reveal>
+          <div class="panel-top"><span class="tag">WALLET</span><span class="mono micro">TEST NETWORK · YOUR KEY STAYS ON THIS COMPUTER</span></div>
+          <div class="kv">
+            <div class="kv-l">Balance<span class="mono micro" id="usd">&nbsp;</span></div>
+            <div class="kv-v"><span id="balance">–</span><span class="unit" id="symbol">tBNB</span></div>
           </div>
-          <label class="check"><input type="checkbox" id="showBoot" /> show nym bootstrap (<span id="bootCount">0</span>)</label>
+          <div class="kv">
+            <div class="kv-l">Private requests<br />sent</div>
+            <div class="kv-v" id="heroMix">0</div>
+          </div>
+          <div class="kv">
+            <div class="kv-l">Leak tests<br />passed</div>
+            <div class="kv-v" id="heroBlocked">0</div>
+          </div>
+          <div class="wallet-actions">
+            <button class="addr" id="copyAddr" type="button" title="Copy address"><code id="address">…</code><span class="mono copy-hint" id="copyHint">COPY</span></button>
+            <button class="btn ghost" id="refresh" type="button">Refresh</button>
+            <a class="btn" href="#send">Send</a>
+          </div>
+          <div class="fund" id="fund" hidden>
+            <span class="tag">EMPTY WALLET</span>
+            <p>Your wallet is empty. Copy the address above and get free test coins from the <a href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noopener noreferrer">BNB testnet faucet ↗</a></p>
+          </div>
+        </article>
+        <article class="panel" data-reveal>
+          <span class="tag">PRIVATE ROUTES</span>
+          <div class="big"><span id="heroTunnels">–</span> ready</div>
+          <p class="sub">Checking, sending, watching and lookups each take their own path through Nym, so they can't be connected.</p>
+        </article>
+        <article class="panel" data-reveal>
+          <span class="tag">STAND-IN IP ADDRESSES</span>
+          <div class="big" id="heroExits">–</div>
+          <p class="sub">The IP addresses companies see instead of yours. None of them leads back to you.</p>
+        </article>
+        <article class="panel p-wide" data-reveal>
+          <span class="tag">PRIVACY COVERAGE</span>
+          <div class="big" id="heroCoverage">–</div>
+          <p class="sub">How much of your wallet's traffic went through Nym. 100% means nothing gave away your IP address.</p>
+          <div class="segbar" id="coverageBar" aria-hidden="true"></div>
+          <div class="seg-legend mono"><span>START</span><span>NOW · <span id="coverageCount">0</span> REQUESTS</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <!-- ===================== 01 HOW IT WORKS ===================== -->
+    <section class="sec" id="how">
+      <div class="sec-head" data-reveal>
+        <div class="sec-label mono"><span>02</span>HOW IT WORKS</div>
+        <div>
+          <h2 class="h2">Your wallet gives away who you are. Umbra stops that.</h2>
+          <p class="sec-lede">A normal wallet connects straight to the companies it needs, so they see your IP address. Umbra sends every request through Nym first. The companies still answer, but they can't see who asked.</p>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>time</th><th>flow</th><th>destination</th><th>route</th><th>identity</th><th class="num">latency</th></tr></thead>
-            <tbody id="flowRows"></tbody>
-          </table>
-          <div class="empty" id="flowsEmpty">no connections yet. refresh your balance or send something.</div>
+      </div>
+      <div class="frame">
+        <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
+
+        <div class="compare" data-stagger>
+          <article class="panel diagram bad" data-reveal>
+            <div class="panel-top"><span class="tag">WITHOUT UMBRA</span><span class="mono micro">DIRECT CONNECTION</span></div>
+            <svg class="flow-svg" viewBox="0 0 560 200" role="img" aria-label="Your device connects straight to the server, which sees your real IP">
+              <defs>
+                <linearGradient id="lineA" gradientUnits="userSpaceOnUse" x1="120" y1="0" x2="446" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".45" /><stop offset="1" stop-color="#fff" stop-opacity=".95" /></linearGradient>
+              </defs>
+              <g class="device" transform="translate(22,70)"><rect class="d-body" x="6" y="0" width="76" height="50" rx="6" /><rect class="d-screen" x="12" y="6" width="64" height="38" rx="3" /><path class="d-base" d="M0,56 H88 L82,62 H6 Z" /></g>
+              <text class="lbl" x="66" y="158">YOU</text>
+              <path class="link" stroke="url(#lineA)" d="M120,100 H446" />
+              <circle class="packet-core" r="4"><animateMotion dur="2.6s" begin="0s" repeatCount="indefinite" path="M120,100 H446" /><animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;.06;.92;1" dur="2.6s" begin="0s" repeatCount="indefinite" /></circle>
+              <circle class="packet-core" r="2.6"><animateMotion dur="2.6s" begin="-0.07s" repeatCount="indefinite" path="M120,100 H446" /><animate attributeName="opacity" values="0;0.4;0.4;0" keyTimes="0;.06;.92;1" dur="2.6s" begin="-0.07s" repeatCount="indefinite" /></circle>
+              <circle class="packet-core" r="1.8"><animateMotion dur="2.6s" begin="-0.14s" repeatCount="indefinite" path="M120,100 H446" /><animate attributeName="opacity" values="0;0.18;0.18;0" keyTimes="0;.06;.92;1" dur="2.6s" begin="-0.14s" repeatCount="indefinite" /></circle>
+              <g class="ip-pill"><rect x="206" y="66" width="156" height="24" rx="4" /><text id="svgIp" x="284" y="82">your real IP</text></g>
+              <text class="lbl faint" x="284" y="128">NOTHING IN BETWEEN</text>
+              <g class="server" transform="translate(452,56)"><rect class="s-body" width="80" height="88" rx="8" /><line class="s-row" x1="0" y1="29.3" x2="80" y2="29.3" /><line class="s-row" x1="0" y1="58.6" x2="80" y2="58.6" /><circle class="led" cx="15" cy="14.6" r="2.6" /><circle class="led" cx="15" cy="43.9" r="2.6" /><circle class="led" cx="15" cy="73.2" r="2.6" /><rect class="s-slot" x="27" y="12.6" width="40" height="4" rx="2" /><rect class="s-slot" x="27" y="41.9" width="40" height="4" rx="2" /><rect class="s-slot" x="27" y="71.2" width="40" height="4" rx="2" /></g>
+              <text class="lbl" x="492" y="168">SERVER</text>
+            </svg>
+            <ul class="facts">
+              <li><b>The blockchain server</b> sees your IP address next to your wallet.</li>
+              <li><b>The fee sponsor</b> sees who you are paying before you send.</li>
+              <li><b>Anyone who gets their records</b> can link your wallet to where you live.</li>
+            </ul>
+          </article>
+
+          <article class="panel diagram good" data-reveal>
+            <div class="panel-top"><span class="tag">WITH UMBRA</span><span class="mono micro">5 COMPUTERS IN BETWEEN</span></div>
+            <svg class="flow-svg" viewBox="0 0 560 200" role="img" aria-label="Your device connects through the Nym mixnet: an entry gateway, three mix layers and an exit gateway. The server only sees the exit.">
+              <defs>
+                <linearGradient id="lineB" gradientUnits="userSpaceOnUse" x1="120" y1="0" x2="446" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".45" /><stop offset="1" stop-color="#fff" stop-opacity=".95" /></linearGradient>
+              </defs>
+              <g class="device" transform="translate(22,70)"><rect class="d-body" x="6" y="0" width="76" height="50" rx="6" /><rect class="d-screen" x="12" y="6" width="64" height="38" rx="3" /><path class="d-base" d="M0,56 H88 L82,62 H6 Z" /></g>
+              <text class="lbl" x="66" y="158">YOU</text>
+              <path class="link" stroke="url(#lineB)" d="M120,100 H168 C198,100 198,50 228,50 C256,50 255,150 283,150 C311,150 310,100 338,100 C368,100 370,100 400,100 H446" />
+              <g class="halos"><circle class="halo" cx="168" cy="100" r="9"><animate attributeName="opacity" values="0;0;.55;0;0" keyTimes="0;0.08;0.11;0.21;1" dur="4.8s" repeatCount="indefinite" /><animate attributeName="r" values="9;9;9;15;15" keyTimes="0;0.08;0.11;0.21;1" dur="4.8s" repeatCount="indefinite" /></circle><circle class="halo" cx="228" cy="50" r="9"><animate attributeName="opacity" values="0;0;.55;0;0" keyTimes="0;0.27;0.30;0.40;1" dur="4.8s" repeatCount="indefinite" /><animate attributeName="r" values="9;9;9;15;15" keyTimes="0;0.27;0.30;0.40;1" dur="4.8s" repeatCount="indefinite" /></circle><circle class="halo" cx="283" cy="150" r="9"><animate attributeName="opacity" values="0;0;.55;0;0" keyTimes="0;0.54;0.57;0.67;1" dur="4.8s" repeatCount="indefinite" /><animate attributeName="r" values="9;9;9;15;15" keyTimes="0;0.54;0.57;0.67;1" dur="4.8s" repeatCount="indefinite" /></circle><circle class="halo" cx="338" cy="100" r="9"><animate attributeName="opacity" values="0;0;.55;0;0" keyTimes="0;0.72;0.75;0.85;1" dur="4.8s" repeatCount="indefinite" /><animate attributeName="r" values="9;9;9;15;15" keyTimes="0;0.72;0.75;0.85;1" dur="4.8s" repeatCount="indefinite" /></circle><circle class="halo" cx="400" cy="100" r="9"><animate attributeName="opacity" values="0;0;.55;0;0" keyTimes="0;0.86;0.89;0.99;1" dur="4.8s" repeatCount="indefinite" /><animate attributeName="r" values="9;9;9;15;15" keyTimes="0;0.86;0.89;0.99;1" dur="4.8s" repeatCount="indefinite" /></circle></g>
+              <g class="nodes"><g class="hop-node" transform="translate(168,100)"><circle class="hn-ring" r="9" /><circle class="hn-core" r="3.2" /></g><g class="hop-node" transform="translate(228,50)"><circle class="hn-ring" r="9" /><circle class="hn-core" r="3.2" /></g><g class="hop-node" transform="translate(283,150)"><circle class="hn-ring" r="9" /><circle class="hn-core" r="3.2" /></g><g class="hop-node" transform="translate(338,100)"><circle class="hn-ring" r="9" /><circle class="hn-core" r="3.2" /></g><g class="hop-node" transform="translate(400,100)"><circle class="hn-ring" r="9" /><circle class="hn-core" r="3.2" /></g></g>
+              <circle class="packet-core" r="4"><animateMotion dur="4.8s" begin="0s" repeatCount="indefinite" path="M120,100 H168 C198,100 198,50 228,50 C256,50 255,150 283,150 C311,150 310,100 338,100 C368,100 370,100 400,100 H446" /><animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;.06;.92;1" dur="4.8s" begin="0s" repeatCount="indefinite" /></circle>
+              <circle class="packet-core" r="2.6"><animateMotion dur="4.8s" begin="-0.07s" repeatCount="indefinite" path="M120,100 H168 C198,100 198,50 228,50 C256,50 255,150 283,150 C311,150 310,100 338,100 C368,100 370,100 400,100 H446" /><animate attributeName="opacity" values="0;0.4;0.4;0" keyTimes="0;.06;.92;1" dur="4.8s" begin="-0.07s" repeatCount="indefinite" /></circle>
+              <circle class="packet-core" r="1.8"><animateMotion dur="4.8s" begin="-0.14s" repeatCount="indefinite" path="M120,100 H168 C198,100 198,50 228,50 C256,50 255,150 283,150 C311,150 310,100 338,100 C368,100 370,100 400,100 H446" /><animate attributeName="opacity" values="0;0.18;0.18;0" keyTimes="0;.06;.92;1" dur="4.8s" begin="-0.14s" repeatCount="indefinite" /></circle>
+              <text class="lbl tiny" x="168" y="186">ENTRY</text><text class="lbl tiny" x="228" y="186">MIX 1</text><text class="lbl tiny" x="283" y="186">MIX 2</text><text class="lbl tiny" x="338" y="186">MIX 3</text><text class="lbl tiny" x="400" y="186">EXIT</text>
+              <g class="server" transform="translate(452,56)"><rect class="s-body" width="80" height="88" rx="8" /><line class="s-row" x1="0" y1="29.3" x2="80" y2="29.3" /><line class="s-row" x1="0" y1="58.6" x2="80" y2="58.6" /><circle class="led" cx="15" cy="14.6" r="2.6" /><circle class="led" cx="15" cy="43.9" r="2.6" /><circle class="led" cx="15" cy="73.2" r="2.6" /><rect class="s-slot" x="27" y="12.6" width="40" height="4" rx="2" /><rect class="s-slot" x="27" y="41.9" width="40" height="4" rx="2" /><rect class="s-slot" x="27" y="71.2" width="40" height="4" rx="2" /></g>
+              <text class="lbl" x="492" y="168">SERVER</text>
+            </svg>
+            <ul class="facts">
+              <li><b>The blockchain server</b> only sees a shared Nym computer, used by thousands of people.</li>
+              <li><b>Every message</b> looks the same and is mixed with fake traffic.</li>
+              <li><b>If the privacy network fails</b>, Umbra tries again. It never connects directly.</li>
+            </ul>
+          </article>
+        </div>
+
+        <article class="panel story" data-reveal>
+          <div class="panel-top"><span class="tag">A SIMPLE EXAMPLE</span><span class="mono micro">ALICE SENDS BOB 0.1 BNB</span></div>
+          <div class="story-grid">
+            <div class="story-side bad">
+              <span class="tag">WITH A NORMAL WALLET</span>
+              <ol class="story-steps"><li><span class="st-n mono">1</span><span>Alice presses send.</span></li><li><span class="st-n mono">2</span><span>The company handling it notes her IP address, which points to her home.</span></li><li><span class="st-n mono">3</span><span>It saves that next to her wallet.</span></li></ol>
+              <p class="story-end"><span class="lt-mark" aria-hidden="true">✕</span>Anyone who sees those records can tell the wallet is Alice's, and see every payment she has ever made.</p>
+            </div>
+            <div class="story-side good">
+              <span class="tag">WITH UMBRA</span>
+              <ol class="story-steps"><li><span class="st-n mono">1</span><span>Alice presses send.</span></li><li><span class="st-n mono">2</span><span>Umbra passes the payment through five computers in the Nym network first.</span></li><li><span class="st-n mono">3</span><span>The company only sees a shared Nym computer, used by thousands of people at once.</span></li></ol>
+              <p class="story-end"><span class="lt-mark" aria-hidden="true">✓</span>The payment still goes through, but nothing links the wallet to Alice.</p>
+            </div>
+          </div>
+        </article>
+
+        <div class="steps3" data-stagger>
+          <article class="panel step" data-reveal><span class="step-n">1</span><h3>Choose who to pay</h3><p>Type a wallet address or a name like alice.bnb. Umbra looks up the name privately.</p></article>
+          <article class="panel step" data-reveal><span class="step-n">2</span><h3>Umbra signs and sends</h3><p>Your payment is signed on this computer. Each step travels by a different private route, so no one can connect them.</p></article>
+          <article class="panel step" data-reveal><span class="step-n">3</span><h3>The fee can be covered</h3><p>MegaFuel can pay the network fee for you. Umbra then checks that the payment went through, using yet another route.</p></article>
         </div>
       </div>
     </section>
 
-    <section class="section">
-      <h2 class="headline">prove it.<span>don't trust the ui. check it.</span></h2>
-      <div class="tiles three">
-        <div class="glass tile">
-          <div class="label">LEAK GUARD</div>
-          <div class="big" id="guardBig">–</div>
-          <p>every way node can open a connection is blocked inside umbra. try them all.</p>
-          <button class="glass-btn" id="guardBtn" type="button">run the leak test</button>
-        </div>
-        <div class="glass tile">
-          <div class="label">ROUTING REPORT</div>
-          <div class="big">auto</div>
-          <p>flow coverage, ip check, bypass proof, os socket audit and latency. written from real traffic.</p>
-          <button class="glass-btn" id="reportBtn" type="button">generate report</button>
-        </div>
-        <div class="glass tile">
-          <div class="label">BRING YOUR OWN WALLET</div>
-          <div class="big">rpc</div>
-          <p>point metamask, a script or an ai agent here and it gets the same protection.</p>
-          <button class="addr small" id="copyProxy" type="button"><code id="proxyUrl">…</code><span class="copy-hint">copy</span></button>
+    <!-- ===================== 02 SEND ===================== -->
+    <section class="sec" id="send">
+      <div class="sec-head" data-reveal>
+        <div class="sec-label mono"><span>03</span>SEND</div>
+        <div><h2 class="h2">Try it. Watch each step stay private.</h2><p class="sec-lede">Send a payment and watch each of its seven steps go through the privacy network.</p></div>
+      </div>
+      <div class="frame">
+        <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
+        <div class="bento send" data-stagger>
+          <form class="panel send-card" id="sendForm" autocomplete="off" data-reveal>
+            <div class="panel-top"><span class="tag">NEW PAYMENT</span><span class="mono micro">SIGNED ON THIS COMPUTER</span></div>
+            <label class="field">
+              <span class="field-l">Send to</span>
+              <input class="input" id="to" required placeholder="0x… or alice.bnb" spellcheck="false" />
+              <span class="hint" id="toHint">A wallet address (0x…) or a name like alice.bnb.</span>
+            </label>
+            <label class="field">
+              <span class="field-l">Amount</span>
+              <div class="amount-row"><input class="input amount" id="amount" required inputmode="decimal" value="0" /><span class="unit" id="symbol2">tBNB</span></div>
+              <div class="quick" id="quick"><button type="button" data-v="0">0</button><button type="button" data-v="0.001">0.001</button><button type="button" data-v="0.01">0.01</button><button type="button" data-v="max">MAX</button></div>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="sponsored" checked />
+              <span class="mini-track"><span class="mini-knob"></span></span>
+              <span>Let MegaFuel pay the fee <span class="hint" id="sponsorInfo"></span></span>
+            </label>
+            <button class="btn block" id="sendBtn" type="submit">Send privately</button>
+            <div class="result" id="result" hidden></div>
+          </form>
+          <div class="panel journey" data-reveal>
+            <div class="panel-top"><span class="tag">EACH STEP</span><span class="hint" id="journeyHint">Seven steps. Without Umbra, each one would reveal something about you.</span></div>
+            <ol class="hops" id="steps"></ol>
+          </div>
         </div>
       </div>
-      <div class="guard-list" id="guardList" hidden></div>
+    </section>
+
+    <!-- ===================== 03 IDENTITIES ===================== -->
+    <section class="sec" id="identities-sec">
+      <div class="sec-head" data-reveal>
+        <div class="sec-label mono"><span>04</span>ROUTES</div>
+        <div><h2 class="h2">Four private routes. None of them leads back to you.</h2><p class="sec-lede">Umbra uses a different route for checking, sending, watching and looking things up. Each one shows companies a different IP address, so they can't piece your activity together.</p></div>
+      </div>
+      <div class="frame">
+        <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
+        <div class="tiles" id="identities"></div>
+      </div>
+      <div class="center-row"><button class="btn ghost" id="echoBtn" type="button">Check what companies see</button></div>
+    </section>
+
+    <!-- ===================== 04 FLOWS ===================== -->
+    <section class="sec" id="flows">
+      <div class="sec-head" data-reveal>
+        <div class="sec-label mono"><span>05</span>ACTIVITY</div>
+        <div><h2 class="h2">Every connection, shown.</h2><p class="sec-lede">Anything that leaves this computer appears here: where it went, how it got there and how long it took.</p></div>
+      </div>
+      <div class="frame">
+        <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
+        <div class="stats" id="stats" data-reveal></div>
+        <div class="panel flows" data-reveal>
+          <div class="flows-bar">
+            <div class="filters" id="filters">
+              <button type="button" class="on" data-f="all">ALL</button>
+              <button type="button" data-f="mixnet">PRIVATE</button>
+              <button type="button" data-f="blocked">BLOCKED</button>
+              <button type="button" data-f="clearnet">DIRECT</button>
+            </div>
+            <label class="check mono"><input type="checkbox" id="showBoot" /> SHOW NYM'S OWN SETUP TRAFFIC (<span id="bootCount">0</span>)</label>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>TIME</th><th>WHAT</th><th>SENT TO</th><th>HOW</th><th>ROUTE</th><th class="num">TIME TAKEN</th></tr></thead>
+              <tbody id="flowRows"></tbody>
+            </table>
+            <div class="empty" id="flowsEmpty">Nothing yet. Refresh your balance or send a payment.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 05 PROOF ===================== -->
+    <section class="sec" id="proof">
+      <div class="sec-head" data-reveal>
+        <div class="sec-label mono"><span>06</span>PROOF</div>
+        <div><h2 class="h2">Don't just trust us. Check it.</h2><p class="sec-lede">Three ways to check that nothing leaks, using your real activity.</p></div>
+      </div>
+      <div class="frame">
+        <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
+        <div class="tiles three" data-stagger>
+          <article class="panel tile" data-reveal>
+            <span class="tag">LEAK TEST</span>
+            <div class="big" id="guardBig">Testing…</div>
+            <p class="sub">Umbra blocks every way an app can connect to the internet directly. This test tries all ten.</p>
+            <button class="btn" id="guardBtn" type="button">Run the leak test</button>
+          </article>
+          <article class="panel tile" data-reveal>
+            <span class="tag">PRIVACY REPORT</span>
+            <div class="big">1 click</div>
+            <p class="sub">A full record of every connection: what was private, your IP check, the leak test and speed.</p>
+            <button class="btn" id="reportBtn" type="button">Create report</button>
+          </article>
+          <article class="panel tile" data-reveal>
+            <span class="tag">USE YOUR OWN WALLET</span>
+            <div class="big">Any app</div>
+            <p class="sub">Add this address as a custom network in MetaMask, or use it in a script or AI agent, and that app gets the same privacy.</p>
+            <button class="addr" id="copyProxy" type="button"><code id="proxyUrl">…</code><span class="mono copy-hint">COPY</span></button>
+          </article>
+        </div>
+        <div class="guard-list" id="guardList" hidden></div>
+      </div>
     </section>
   </main>
 
   <footer class="foot">
-    <span class="wordmark small">umbra</span>
-    <span>built on the nym mixnet and bnb chain · testnet only · keys never leave this machine</span>
+    <div class="foot-brand"><span class="mark" aria-hidden="true"><i></i></span><span>Umbra</span></div>
+    <p class="fine mono">
+      FOR TESTING ONLY. UMBRA HIDES WHO SENT A PAYMENT, NOT WHAT IS IN IT. PAYMENTS ON THE BLOCKCHAIN ARE STILL PUBLIC.
+      THIS RUNS ON THE BNB TEST NETWORK. NEVER USE A WALLET HERE THAT HOLDS REAL MONEY.
+    </p>
   </footer>
 
   <dialog id="reportDialog">
     <div class="dialog-head">
-      <div><div class="label">ROUTING REPORT</div><div class="hint" id="reportPath"></div></div>
-      <div class="row"><button class="glass-btn" id="downloadReport" type="button">download .md</button><button class="glass-btn" id="closeReport" type="button">close</button></div>
+      <div><span class="tag">PRIVACY REPORT</span><div class="hint" id="reportPath"></div></div>
+      <div class="row"><button class="btn ghost" id="downloadReport" type="button">Download report</button><button class="btn ghost" id="closeReport" type="button">Close</button></div>
     </div>
     <article class="md" id="reportBody"></article>
   </dialog>
