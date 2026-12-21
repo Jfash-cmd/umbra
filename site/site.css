@@ -1,0 +1,9 @@
+/* Extra styles for the public demo site only. */
+.controls .switch, #refresh, #quick, .exposed-banner { display: none !important; }
+.demo-strip { padding: 10px 20px; text-align: center; font-size: 11px; letter-spacing: .06em; line-height: 1.6; background: #22242a; color: #fff; }
+.demo-strip a { color: inherit; margin-left: 8px; text-underline-offset: 3px; }
+.film { padding: 0; overflow: hidden; }
+.film video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #22242a; }
+.run { display: grid; gap: 20px; justify-items: start; }
+.run a:not(.btn) { color: inherit; }
+.run pre { width: 100%; box-sizing: border-box; margin: 0; padding: 22px; overflow-x: auto; background: rgba(20, 22, 27, .35); font-size: 15px; line-height: 1.8; }

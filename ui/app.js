@@ -10,13 +10,13 @@ const FLOW_LABEL = {
 const ID_LABEL = { wallet: 'wallet', broadcast: 'sending', observer: 'watching', public: 'public info', 'rpc-proxy': 'your own wallet' };
 const ROUTE_LABEL = { mixnet: 'private', clearnet: 'direct', blocked: 'blocked', rotated: 'new route' };
 const STEPS = [
-  ['resolve-name', 'LOOK UP NAME', 'Would reveal who you are paying.'],
-  ['gas-estimate', 'WORK OUT FEE', 'Would reveal what you are about to do.'],
-  ['sponsor-check', 'ASK MEGAFUEL TO PAY', 'Would reveal who you are paying, before you send.'],
-  ['nonce', 'PREPARE PAYMENT', 'Would reveal that your wallet is about to send.'],
-  ['sign', 'SIGN', 'Happens on this computer. Nothing is sent anywhere.'],
-  ['broadcast', 'SEND', 'Would reveal that the payment came from you.'],
-  ['confirm', 'CHECK IT WENT THROUGH', 'Would reveal that you are waiting for it.'],
+  { key: 'resolve-name', tab: 'NAME', title: 'Find the address', text: 'Umbra looks up the wallet behind a name like alice.bnb.', server: 'BNB CHAIN', ask: 'Who is alice.bnb?', reply: '0x7a3f…91c2', leaks: 'who you are paying' },
+  { key: 'gas-estimate', tab: 'FEE', title: 'Work out the fee', text: 'Umbra asks how much it costs to send this payment.', server: 'BNB CHAIN', ask: 'What is the fee?', reply: 'Less than a cent.', leaks: 'what you are about to do' },
+  { key: 'sponsor-check', tab: 'MEGAFUEL', title: 'Ask MegaFuel to pay', text: 'MegaFuel is a service that can pay the fee for you. Umbra asks if it will.', server: 'MEGAFUEL', ask: 'Will you pay the fee?', reply: 'Yes or no.', leaks: 'who you are paying, before you even send' },
+  { key: 'nonce', tab: 'PREPARE', title: 'Prepare the payment', text: 'Every payment has a number. Umbra asks for the next one.', server: 'BNB CHAIN', ask: 'What is my next number?', reply: 'Number 1.', leaks: 'that your wallet is about to send' },
+  { key: 'sign', tab: 'SIGN', title: 'Sign it', text: 'Your key signs the payment on this computer. Nothing is sent anywhere.', server: '', ask: 'Signed.', reply: '', leaks: '' },
+  { key: 'broadcast', tab: 'SEND', title: 'Send it', text: 'The signed payment goes to the blockchain.', server: 'BNB CHAIN', ask: 'Here is a payment.', reply: 'Got it.', leaks: 'that the payment came from you' },
+  { key: 'confirm', tab: 'CONFIRM', title: 'Check it went through', text: 'Umbra asks if the payment is done, at a random time.', server: 'BNB CHAIN', ask: 'Did it go through?', reply: 'Yes, it is done.', leaks: 'that you are waiting for this payment' },
 ];
 const IDENTITIES = [
   ['wallet', 'WALLET', 'Checks your balance and prepares payments.'],
@@ -102,6 +102,7 @@ $('refresh').onclick = refreshBalance;
 
 $('privacy').onchange = (e) => {
   state.privacy = e.target.checked;
+  if (!scene.live) renderScene(scene.cur);
   document.body.classList.toggle('exposed', !state.privacy);
   $('privacyLabel').textContent = state.privacy ? 'PRIVACY ON' : 'PRIVACY OFF';
   $('offBanner').hidden = state.privacy;
@@ -174,20 +175,213 @@ async function runEcho(quiet = false) {
 $('echoBtn').onclick = () => runEcho(false);
 
 // ---------- journey ----------
-function resetSteps() {
-  $('steps').innerHTML = STEPS.map(([key, what, leaks], i) =>
-    `<li class="hop" id="step-${key}"><span class="num">0${i + 1}</span><div class="ring"></div><div class="what">${what}</div>` +
-    `<div class="line">${leaks}</div><div class="detail"></div></li>`).join('');
-  $('journeyHint').textContent = 'Seven steps. Without Umbra, each one would reveal something about you.';
+// One animated scene. It loops an example until the user sends, then follows the real payment.
+const SVG_PATH = {
+  private: 'M108,100 H176 C212,100 212,56 248,56 C284,56 284,144 320,144 C356,144 356,100 392,100 H464 H534',
+  direct: 'M108,100 H534',
+};
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const scene = { run: 0, live: false, ended: false, paused: calm, visible: false, cur: 0, data: {}, error: null };
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+const stepPrivate = (key) => scene.data[key]?.privacy ?? state.privacy;
+
+function serverFor(step) {
+  const paidByMegaFuel = /will pay/i.test(scene.data['sponsor-check']?.detail ?? '');
+  return paidByMegaFuel && ['nonce', 'broadcast'].includes(step.key) ? 'MEGAFUEL' : step.server;
+}
+// The real answer when there is one, otherwise the example answer.
+function replyFor(step) {
+  const detail = scene.data[step.key]?.detail ?? '';
+  if (scene.data[step.key]?.status !== 'done') return step.reply;
+  if (step.key === 'resolve-name') return short(detail.split('-> ')[1] ?? '', 4) || step.reply;
+  if (step.key === 'sponsor-check') return /will pay/i.test(detail) ? 'Yes, I will pay it.' : 'No, not this one.';
+  if (step.key === 'nonce') return `Number ${Number(detail.replace(/\D/g, '')) + 1}.`;
+  if (step.key === 'confirm') return /confirmed/.test(detail) ? 'Yes, it is done.' : /reverted/.test(detail) ? 'It failed.' : 'Not yet.';
+  return step.reply;
+}
+function setBubble(id, text) {
+  $(id).textContent = text || '';
+  $(id).classList.toggle('show', !!text);
+}
+function lightNodes(n) { [...$('jNodes').children].forEach((el, i) => el.classList.toggle('on', i < n)); }
+
+function renderScene(i) {
+  const step = STEPS[i];
+  const d = scene.data[step.key];
+  const priv = stepPrivate(step.key);
+  scene.cur = i;
+  const stage = $('jStage');
+  stage.classList.toggle('direct', !priv);
+  stage.classList.toggle('local', step.key === 'sign');
+  $('jPath').setAttribute('d', priv ? SVG_PATH.private : SVG_PATH.direct);
+  $('jServer').textContent = step.key === 'sign' ? 'NOT CONTACTED' : serverFor(step);
+  $('jPacket').style.opacity = 0;
+  $('jServerArt').classList.remove('on');
+  $('jYou').classList.remove('on');
+  lightNodes(0);
+  setBubble('jAsk', ''); setBubble('jReply', '');
+  $('jNum').textContent = `STEP ${i + 1} OF ${STEPS.length}`;
+  $('jTitle').textContent = step.title;
+  $('jText').textContent = step.text;
+  const local = step.key === 'sign';
+  $('jSees').classList.toggle('one', local);
+  $('jWithout').hidden = local || (scene.live && priv);
+  $('jWith').hidden = !local && !priv;
+  $('jSees').classList.toggle('one', local || $('jWithout').hidden || $('jWith').hidden);
+  $('jWithoutL').textContent = priv ? 'WITHOUT UMBRA' : 'PRIVACY IS OFF';
+  $('jWithoutT').textContent = `They see your real IP address, and learn ${step.leaks}.`;
+  $('jWithL').textContent = local ? 'STAYS WITH YOU' : 'WITH UMBRA';
+  $('jWithT').textContent = local ? 'Your private key never leaves this computer.' : "They see a shared Nym computer's IP address, not yours.";
+  $('jDetail').textContent = '';
+  if (d?.status === 'skipped') $('jText').textContent = step.key === 'resolve-name' ? 'Not needed. You entered a full address.' : 'Not needed. You are paying the fee yourself.';
+  paintTrack();
+}
+function paintTrack() {
+  [...$('jTrack').children].forEach((b, i) => {
+    const st = scene.data[STEPS[i].key]?.status;
+    const reached = !scene.live || scene.ended || i <= scene.cur;
+    b.className = `${i === scene.cur ? 'cur ' : ''}${reached && scene.live && st ? st : ''}`;
+    if (i === scene.cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+  });
+}
+function renderTiming(step) {
+  const d = scene.data[step.key];
+  if (!d || d.status === 'skipped') return;
+  const where = !d.identity ? 'on this computer' : d.privacy === false ? 'sent directly' : `sent through the ${ID_LABEL[idKey(d.identity)] ?? idKey(d.identity)} route`;
+  $('jDetail').textContent = `${where}${d.ms != null ? ' · ' + fmtMs(d.ms) : ''}`;
+}
+
+/** Move the packet along the line. Always finishes, even when the page is in the background. */
+function travel(ms, back, alive) {
+  if (calm) { if (!back) lightNodes(5); return pause(300); }
+  const path = $('jPath'), dot = $('jPacket'), len = path.getTotalLength();
+  const nodes = [...$('jNodes').children].map((n) => Number(n.dataset.x));
+  return new Promise((resolve) => {
+    let over = false;
+    const finish = () => { if (!over) { over = true; if (alive()) dot.style.opacity = 0; resolve(); } };
+    setTimeout(finish, ms + 500);
+    const t0 = performance.now();
+    const frame = (now) => {
+      if (over) return;
+      if (!alive()) return finish();
+      const p = Math.min(1, Math.max(0, (now - t0) / ms));
+      const e = p < .5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2;
+      const at = path.getPointAtLength(len * (back ? 1 - e : e));
+      dot.setAttribute('transform', `translate(${at.x},${at.y})`);
+      dot.style.opacity = 1;
+      if (!back) lightNodes(nodes.filter((x) => x <= at.x).length);
+      if (p < 1) requestAnimationFrame(frame); else finish();
+    };
+    requestAnimationFrame(frame);
+  });
+}
+
+/** Play one step. In a live send it waits at the server until the real answer is in. */
+async function playStep(i, alive, follow) {
+  const step = STEPS[i];
+  const settled = () => scene.ended || ['done', 'error', 'skipped'].includes(scene.data[step.key]?.status);
+  const speed = follow && settled() ? .65 : 1; // catch up when the real payment is ahead
+  renderScene(i);
+  if (scene.data[step.key]?.status === 'skipped') return pause(1100);
+  if (step.key === 'sign') {
+    $('jYou').classList.add('on');
+    setBubble('jAsk', step.ask);
+    await pause(1400 * speed);
+  } else {
+    setBubble('jAsk', step.ask);
+    await pause(500 * speed);
+    if (!alive()) return;
+    await travel(1700 * speed, false, alive);
+    if (!alive()) return;
+    $('jServerArt').classList.add('on');
+  }
+  while (follow && alive() && !settled()) await pause(120);
+  if (!alive()) return;
+  const st = scene.data[step.key]?.status;
+  paintTrack();
+  if (st === 'error' || (follow && st !== 'done')) return;
+  renderTiming(step);
+  if (step.key === 'sign') return pause(300);
+  setBubble('jReply', replyFor(step));
+  await pause(350 * speed);
+  if (alive()) await travel(1100 * speed, true, alive);
+}
+
+async function playExample(from = 0) {
+  const run = ++scene.run;
+  const alive = () => run === scene.run;
+  for (let i = from; alive(); i = (i + 1) % STEPS.length) {
+    while (alive() && (scene.paused || !scene.visible)) await pause(250);
+    if (!alive()) return;
+    await playStep(i, alive, false);
+    for (let t = 0; t < 1800 && alive(); t += 200) await pause(200);
+  }
+}
+async function playLive() {
+  const run = ++scene.run;
+  const alive = () => run === scene.run;
+  for (let i = 0; i < STEPS.length && alive(); i++) {
+    const key = STEPS[i].key;
+    while (alive() && !scene.ended && !scene.data[key]) await pause(80);
+    if (!alive() || !scene.data[key]) break;
+    await playStep(i, alive, true);
+    if (scene.data[key].status === 'error') break;
+  }
+  while (alive() && !scene.ended) await pause(120);
+  if (alive()) showOutcome();
+}
+function showOutcome() {
+  const o = scene.outcome;
+  if (!o) return;
+  paintTrack();
+  $('jMode').textContent = 'YOUR PAYMENT';
+  $('jTitle').textContent = o.title;
+  $('jText').textContent = o.text;
+}
+
+function startLive() {
+  Object.assign(scene, { live: true, ended: false, data: {}, outcome: null, cur: 0 });
+  $('jMode').textContent = 'LIVE';
+  $('jPlay').hidden = true;
+  renderScene(0);
+  playLive();
+}
+function endLive(title, text) {
+  Object.assign(scene, { ended: true, outcome: { title, text } });
+  $('jPlay').hidden = false;
+  setPaused(true);
+}
+function setPaused(p) {
+  scene.paused = p;
+  $('jPlay').textContent = p ? 'Play example' : 'Pause';
 }
 function onStep(s) {
-  const li = $(`step-${s.step}`);
-  if (!li) return;
-  li.className = `hop ${s.status}`;
-  const exposed = s.privacy === false;
-  const route = exposed ? 'direct · your real IP was seen' : s.identity ? `private · ${idKey(s.identity)} route` : 'on this computer';
-  li.querySelector('.detail').innerHTML = `${s.detail ? esc(s.detail) + '<br>' : ''}<span class="via ${exposed && s.identity ? 'exposed' : ''}">${esc(route)}${s.ms != null ? ' · ' + fmtMs(s.ms) : ''}</span>`;
-  if (s.status === 'running') $('journeyHint').textContent = `Now: ${(STEPS.find(([k]) => k === s.step)?.[1] ?? s.step).toLowerCase()}…`;
+  const old = scene.data[s.step];
+  // The gas price is asked for later on, as part of the same "fee" step: keep that step finished.
+  if (old?.status === 'done' && s.status === 'running') return;
+  scene.data[s.step] = old?.status === 'done' && s.status === 'done' ? { ...old, ms: (old.ms ?? 0) + (s.ms ?? 0) } : s;
+}
+
+function initScene() {
+  $('jTrack').innerHTML = STEPS.map((s, i) => `<button type="button" data-i="${i}" aria-label="Step ${i + 1}: ${s.title}"><i></i><span>${s.tab}</span></button>`).join('');
+  $('jTrack').onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b || (scene.live && !scene.ended)) return;
+    setPaused(true);
+    const run = ++scene.run;
+    playStep(Number(b.dataset.i), () => run === scene.run, false);
+  };
+  $('jPlay').onclick = () => {
+    if (!scene.paused) return setPaused(true);
+    Object.assign(scene, { live: false, ended: false, data: {}, outcome: null });
+    $('jMode').textContent = 'EXAMPLE';
+    setPaused(false);
+    playExample(scene.cur);
+  };
+  new IntersectionObserver(([e]) => { scene.visible = e.isIntersecting; }, { threshold: .25 }).observe($('jStage'));
+  setPaused(calm);
+  renderScene(0);
+  playExample();
 }
 
 // ---------- send ----------
@@ -234,8 +428,8 @@ $('sendForm').onsubmit = async (e) => {
   const label = btn.textContent;
   btn.textContent = state.privacy ? 'Sending privately…' : 'Sending…';
   $('result').hidden = true;
-  resetSteps();
-  $('steps').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  startLive();
+  $('jStage').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   try {
     const r = await api('/api/send', { to: $('to').value.trim(), amount: $('amount').value.trim(), sponsored: $('sponsored').checked, privacy: state.privacy });
     const el = $('result');
@@ -243,15 +437,16 @@ $('sendForm').onsubmit = async (e) => {
     if (r.error) {
       el.className = 'result err';
       el.textContent = friendlyError(r.error);
-      $('journeyHint').textContent = 'Stopped. Nothing was sent without privacy.';
+      endLive('Stopped', state.privacy ? 'Nothing was sent without privacy.' : 'The payment did not finish.');
     } else {
       el.className = 'result ok';
       const status = r.status === 'success' ? 'Payment complete' : r.status === 'pending' ? 'Sent, waiting to go through' : 'Payment failed';
       el.innerHTML = `<b>${status}</b>${r.sponsored ? ' · fee paid by MegaFuel' : ''}<br><a href="${esc(r.explorerUrl)}" target="_blank" rel="noopener noreferrer">See it on BscScan ↗</a>`;
-      $('journeyHint').textContent = state.privacy ? 'Done. No company saw your IP address.' : 'Done. Every company saw your real IP address.';
+      endLive(status, state.privacy ? 'No company saw your IP address.' : 'Every company saw your real IP address.');
       refreshBalance();
     }
   } finally {
+    if (!scene.ended) endLive('Stopped', 'Umbra did not answer. Check that it is still running.');
     btn.disabled = false;
     btn.textContent = label;
   }
@@ -512,7 +707,7 @@ const onScroll = () => {
 };
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
-resetSteps();
+initScene();
 renderStats();
 renderIdentities();
 loadState();

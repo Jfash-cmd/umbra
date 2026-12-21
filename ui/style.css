@@ -271,22 +271,47 @@ main { position: relative; z-index: 1; }
 .result.err { background: rgba(34,36,42,.35); border: 1px solid rgba(255,255,255,.3); }
 .result a { color: #fff; font-weight: 500; }
 
-.hops { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; flex: 1; }
-.hop { position: relative; min-height: 150px; padding: 16px 16px 18px; border-radius: 2px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); display: flex; flex-direction: column; transition: background .3s, border-color .3s, transform .3s var(--ease); }
-.hop .num { position: absolute; top: 18px; right: 16px; font: 400 11px var(--mono); color: var(--faint); letter-spacing: .06em; }
-.hop .ring { position: absolute; bottom: 16px; right: 16px; width: 10px; height: 10px; border-radius: 1px; background: rgba(255,255,255,.22); }
-.hop .what { align-self: flex-start; height: 26px; display: inline-flex; align-items: center; padding: 0 8px; border-radius: 3px; background: #fff; color: var(--ink); font: 500 11px var(--mono); letter-spacing: .06em; }
-.hop .line { margin-top: 14px; font-size: 16px; line-height: 1.3; color: #fff; padding-right: 10px; }
-.hop .detail { margin-top: auto; padding-top: 10px; font-size: 12px; color: var(--soft); word-break: break-all; padding-right: 16px; }
-.hop .via { display: inline-block; margin-top: 6px; font: 400 10.5px var(--mono); letter-spacing: .04em; color: #fff; }
-.hop .via.exposed { color: rgba(255,255,255,.7); }
-.hop.running { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.6); transform: translateY(-2px); }
-.hop.running .ring { background: #fff; animation: blink .7s steps(2) infinite; }
-.hop.done .ring { background: var(--ok); }
-.hop.skipped { opacity: .5; }
-.hop.error { border-color: rgba(255,255,255,.7); border-style: dashed; }
-.hop.error .ring { background: transparent; box-shadow: inset 0 0 0 1.5px #fff; }
-@keyframes blink { 50% { opacity: .2; } }
+/* ---------- journey: one animated scene ---------- */
+.journey { gap: 18px; min-width: 0; }
+.j-play { height: 30px; padding: 0 12px; border-radius: 4px; border: 1px solid var(--rule); background: transparent; color: #fff; font: 500 13px var(--sans); cursor: pointer; }
+.j-play:hover { background: rgba(255,255,255,.1); }
+.j-stage { scroll-margin: 90px 0 20px; padding: 20px 20px 14px; border-radius: 2px; background: rgba(30,32,38,.22); box-shadow: inset 0 0 0 1px var(--rule); }
+.j-bubbles { display: flex; justify-content: space-between; gap: 12px; min-height: 40px; }
+.j-bubble { position: relative; align-self: flex-end; max-width: 50%; padding: 9px 13px; border-radius: 4px; background: #fff; color: var(--ink); font-size: 15px; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .3s var(--ease); }
+.j-bubble::after { content: ""; position: absolute; bottom: -5px; left: 32px; width: 11px; height: 11px; background: #fff; transform: rotate(45deg); }
+.j-bubble.right { margin-left: auto; } .j-bubble.right::after { left: auto; right: 32px; }
+.j-bubble.show { opacity: 1; transform: none; }
+.j-svg { display: block; margin: 0; }
+.j-svg .lbl { font-size: 12px; letter-spacing: .1em; }
+.j-link { stroke: rgba(255,255,255,.55); transition: opacity .3s; }
+.j-svg .hop-node { transition: opacity .3s; }
+.j-svg .hop-node .hn-ring, .j-svg .hop-node .hn-core, .j-svg .d-body, .j-svg .s-body { transition: fill .25s, stroke .25s; }
+.j-svg .hop-node.on .hn-ring { fill: #fff; } .j-svg .hop-node.on .hn-core { fill: var(--ink); }
+.j-svg .on .d-body, .j-svg .on .s-body { fill: rgba(255,255,255,.26); stroke: #fff; }
+.j-packet { opacity: 0; } .j-packet rect { fill: #fff; } .j-packet path { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.j-stage.direct .j-nodes, .j-stage.direct .j-nym { opacity: 0; }
+.j-stage.direct .j-link { stroke-dasharray: 5 6; }
+.j-stage.local .j-nodes, .j-stage.local .j-link, .j-stage.local .j-server, .j-stage.local .j-nym, .j-stage.local #jServer { opacity: .28; }
+.j-stage.local.direct .j-nodes, .j-stage.local.direct .j-nym { opacity: 0; }
+.j-caption { min-height: 118px; }
+.j-caption h3 { margin: 8px 0 0; font-size: 28px; font-weight: 500; letter-spacing: -0.035em; line-height: 1.15; }
+.j-caption p { margin: 6px 0 0; font-size: 17px; line-height: 1.4; color: var(--soft); }
+.j-detail { display: block; min-height: 18px; margin-top: 8px; font-size: 12px; color: var(--soft); }
+.j-sees { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-height: 104px; }
+.j-sees.one { grid-template-columns: 1fr; }
+.j-sees > div { padding: 14px 16px; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--rule); }
+.j-sees > div[hidden] { display: none; }
+.j-sees > .good { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+.j-sees p { margin: 6px 0 0; font-size: 15.5px; line-height: 1.4; }
+.j-track { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: auto; }
+.j-track button { min-width: 0; padding: 10px 0 4px; border: 0; background: none; color: var(--soft); text-align: left; cursor: pointer; }
+.j-track i { display: block; height: 5px; border-radius: 1px; background: rgba(255,255,255,.22); transition: background .25s; }
+.j-track span { display: block; margin-top: 8px; font: 500 10.5px var(--mono); letter-spacing: .02em; }
+.j-track button:hover i { background: rgba(255,255,255,.45); }
+.j-track .done i { background: rgba(255,255,255,.62); }
+.j-track .skipped { opacity: .5; }
+.j-track .error i { background: repeating-linear-gradient(90deg, #fff 0 5px, transparent 5px 9px); }
+.j-track .cur { color: #fff; opacity: 1; } .j-track .cur:not(.error) i { background: #fff; }
 
 /* ---------- tiles ---------- */
 .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--gut); }
@@ -393,6 +418,10 @@ body.exposed { --sky-top: #8e959c; --sky-mid: #8a8f96; --sky-low: #878a90; --sky
   .lt-head { display: none; }
   .lt-cap { display: block; }
   td.host { max-width: 120px; }
+  .j-stage { padding: 16px 12px 10px; }
+  .j-svg .lbl { font-size: 19px; letter-spacing: .02em; } .j-svg .j-nym { display: none; }
+  .j-sees { grid-template-columns: 1fr; }
+  .j-track span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

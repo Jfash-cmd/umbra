@@ -17,7 +17,7 @@ It runs today on BNB Smart Chain testnet, through the live Nym network.
 
 > **What it means for Alice.** Alice sends Bob 0.1 BNB. With a normal wallet, the company handling it notes her IP address and saves it next to her wallet: from then on, anyone who sees those records can tell the wallet is hers and see every payment she has made. With Umbra, the payment travels through five computers in the Nym network first. The company only sees a shared Nym computer used by thousands of people. The payment still goes through, but nothing links the wallet to Alice.
 
-**[Run it](#check-it-yourself-in-5-minutes)** · **[How it works](#how-it-works)** · **[For the judges](#for-the-judges)** · **[Privacy report](#measured-on-a-real-run)**
+**[Website and demo](https://umbra-bnb.vercel.app)** · **[Video (1:18)](https://umbra-bnb.vercel.app/#watch)** · **[Run it](#check-it-yourself-in-5-minutes)** · **[How it works](#how-it-works)** · **[For the judges](#for-the-judges)** · **[Privacy report](#measured-on-a-real-run)**
 
 | | |
 |---|---|
@@ -105,7 +105,7 @@ Private requests take about a second instead of a fraction of one. On a bad day 
 | `.bnb` name lookups through Nym | ✅ Working |
 | Local RPC address for other apps | ✅ Working |
 | Privacy report from real traffic | ✅ Working |
-| Private payment with all seven steps | ✅ Built; recorded run waiting on testnet funds |
+| Private payment with all seven steps | ✅ Working on testnet: [see the payment](https://testnet.bscscan.com/tx/0x33a7c2fd1e9f26fbc1ffe88557f4c80f35b4cf30b52e318bb9df3d22664e0037) |
 | Gas-free payments with MegaFuel | ✅ Built; needs a MegaFuel policy that covers the payment |
 
 ## The problem
@@ -130,9 +130,9 @@ Private requests take about a second instead of a fraction of one. On a bad day 
 
 *Without Umbra, one direct line. With Umbra, five computers in between: entry, three mixes and exit.*
 
-[![The send screen: seven steps, each one private](docs/images/send.png)](docs/images/send.png)
+[![The send screen after a real payment: each question and answer travels through Nym](docs/images/send.png)](docs/images/send.png)
 
-*The send screen lights up each of the seven steps as it happens.*
+*The send screen shows each step as it happens. This is [a real payment on BSC testnet](https://testnet.bscscan.com/tx/0x33a7c2fd1e9f26fbc1ffe88557f4c80f35b4cf30b52e318bb9df3d22664e0037). It took about two and a half minutes, because Umbra had to try again on new Nym routes.*
 
 [![Four private routes, each with its own IP address](docs/images/routes.png)](docs/images/routes.png)
 
@@ -225,6 +225,7 @@ src/config.ts          networks, MegaFuel, SPACE ID, routes
 ui/                    the Umbra app (HTML, CSS, JS, bundled fonts)
 test/                  unit tests
 docs/images/           screenshots for this README
+site/                  the public demo website: a replay of one real payment (`node site/build.mjs`)
 ```
 
 ## Limits

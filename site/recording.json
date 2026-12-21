@@ -1,0 +1,271 @@
+{
+ "flows": [
+  {
+   "ts": 1797841343441,
+   "kind": "rpc-proxy",
+   "route": "mixnet",
+   "host": "bsc-testnet-rpc.publicnode.com",
+   "method": "eth_getTransactionCount",
+   "identity": "rpc-proxy",
+   "latencyMs": 5,
+   "attempt": 1,
+   "error": "hyper error: operation was canceled"
+  },
+  {
+   "ts": 1797841373457,
+   "kind": "rpc-proxy",
+   "route": "mixnet",
+   "host": "bsc-testnet-rpc.publicnode.com",
+   "method": "eth_getTransactionCount",
+   "identity": "rpc-proxy",
+   "latencyMs": 30006,
+   "attempt": 2,
+   "error": "timeout after 30000ms"
+  },
+  {
+   "ts": 1797841392851,
+   "kind": "rpc-proxy",
+   "route": "mixnet",
+   "host": "bsc-testnet-rpc.publicnode.com",
+   "method": "eth_getTransactionCount",
+   "identity": "rpc-proxy",
+   "status": 200,
+   "latencyMs": 19385,
+   "attempt": 3
+  },
+  {
+   "ts": 1797841394292,
+   "kind": "rpc-proxy",
+   "route": "mixnet",
+   "host": "bsc-testnet-rpc.publicnode.com",
+   "method": "eth_getBalance",
+   "identity": "rpc-proxy",
+   "status": 200,
+   "latencyMs": 553,
+   "attempt": 1
+  },
+  {
+   "ts": 1797841414110,
+   "kind": "rpc-read",
+   "route": "mixnet",
+   "host": "bsc-testnet.bnbchain.org",
+   "method": "eth_getBalance",
+   "identity": "wallet:0xfdc71aa97da3778025358ced8dd9bccfd1b50cc4",
+   "status": 200,
+   "latencyMs": 669,
+   "attempt": 1
+  },
+  {
+   "ts": 1797841420480,
+   "kind": "price",
+   "route": "mixnet",
+   "host": "api.coingecko.com",
+   "identity": "public",
+   "status": 200,
+   "latencyMs": 7039,
+   "attempt": 1
+  },
+  {
+   "ts": 1797841423683,
+   "kind": "price",
+   "route": "mixnet",
+   "host": "api.coingecko.com",
+   "identity": "public",
+   "status": 200,
+   "latencyMs": 869,
+   "attempt": 1
+  },
+  {
+   "ts": 1797841424199,
+   "kind": "rpc-read",
+   "route": "mixnet",
+   "host": "bsc-testnet.bnbchain.org",
+   "method": "eth_getBalance",
+   "identity": "wallet:0xfdc71aa97da3778025358ced8dd9bccfd1b50cc4",
+   "status": 200,
+   "latencyMs": 1385,
+   "attempt": 1
+  },
+  {
+   "ts": 1797841442202,
+   "kind": "rpc-read",
+   "route": "mixnet",
+   "host": "bsc-testnet.bnbchain.org",
+   "method": "eth_getBalance",
+   "identity": "wallet:0xfdc71aa97da3778025358ced8dd9bccfd1b50cc4",
+   "status": 200,
+   "latencyMs": 1469,
+   "attempt": 1
+  },
+  {
+   "ts": 1797841442320,
+   "kind": "price",
+   "route": "mixnet",
+   "host": "api.coingecko.com",
+   "identity": "public",
+   "status": 200,
+   "latencyMs": 1587,
+   "attempt": 1
+  },
+  {
+   "ts": 1797841489295,
+   "kind": "gas-estimate",
+   "route": "mixnet",
+   "host": "bsc-testnet.bnbchain.org",
+   "method": "eth_estimateGas",
+   "identity": "wallet:0xfdc71aa97da3778025358ced8dd9bccfd1b50cc4",
+   "status": 200,
+   "latencyMs": 1884,
+   "attempt": 1
+  },
+  {
+   "ts": 1797841508342,
+   "kind": "sponsor-check",
+   "route": "mixnet",
+   "host": "bsc-megafuel-testnet.nodereal.io",
+   "method": "pm_isSponsorable",
+   "identity": "wallet:0xfdc71aa97da3778025358ced8dd9bccfd1b50cc4",
+   "status": 200,
+   "latencyMs": 19045,
+   "attempt": 1
+  },
+  {
+   "ts": 1797841510370,
+   "kind": "nonce",
+   "route": "mixnet",
+   "host": "bsc-testnet.bnbchain.org",
+   "method": "eth_getTransactionCount",
+   "identity": "wallet:0xfdc71aa97da3778025358ced8dd9bccfd1b50cc4",
+   "status": 200,
+   "latencyMs": 2027,
+   "attempt": 1
+  },
+  {
+   "ts": 1797841511725,
+   "kind": "gas-estimate",
+   "route": "mixnet",
+   "host": "bsc-testnet.bnbchain.org",
+   "method": "eth_gasPrice",
+   "identity": "wallet:0xfdc71aa97da3778025358ced8dd9bccfd1b50cc4",
+   "status": 200,
+   "latencyMs": 1354,
+   "attempt": 1
+  },
+  {
+   "ts": 1797841541913,
+   "kind": "broadcast",
+   "route": "mixnet",
+   "host": "bsc-testnet.bnbchain.org",
+   "method": "eth_sendRawTransaction",
+   "identity": "broadcast",
+   "latencyMs": 30183,
+   "attempt": 1,
+   "error": "timeout after 30000ms"
+  },
+  {
+   "ts": 1797841572637,
+   "kind": "broadcast",
+   "route": "mixnet",
+   "host": "bsc-testnet.bnbchain.org",
+   "method": "eth_sendRawTransaction",
+   "identity": "broadcast",
+   "latencyMs": 30000,
+   "attempt": 2,
+   "error": "timeout after 30000ms"
+  },
+  {
+   "ts": 1797841598485,
+   "kind": "broadcast",
+   "route": "mixnet",
+   "host": "bsc-testnet.bnbchain.org",
+   "method": "eth_sendRawTransaction",
+   "identity": "broadcast",
+   "status": 200,
+   "latencyMs": 25837,
+   "attempt": 3
+  },
+  {
+   "ts": 1797841630261,
+   "kind": "receipt-poll",
+   "route": "mixnet",
+   "host": "bsc-testnet.bnbchain.org",
+   "method": "eth_getTransactionReceipt",
+   "identity": "observer",
+   "latencyMs": 30010,
+   "attempt": 1,
+   "error": "timeout after 30000ms"
+  },
+  {
+   "ts": 1797841640437,
+   "kind": "receipt-poll",
+   "route": "mixnet",
+   "host": "bsc-testnet.bnbchain.org",
+   "method": "eth_getTransactionReceipt",
+   "identity": "observer",
+   "status": 200,
+   "latencyMs": 10006,
+   "attempt": 2
+  },
+  {
+   "ts": 1797841642222,
+   "kind": "price",
+   "route": "mixnet",
+   "host": "api.coingecko.com",
+   "identity": "public",
+   "status": 200,
+   "latencyMs": 1775,
+   "attempt": 1
+  },
+  {
+   "ts": 1797841642581,
+   "kind": "rpc-read",
+   "route": "mixnet",
+   "host": "bsc-testnet.bnbchain.org",
+   "method": "eth_getBalance",
+   "identity": "wallet:0xfdc71aa97da3778025358ced8dd9bccfd1b50cc4",
+   "status": 200,
+   "latencyMs": 2134,
+   "attempt": 1
+  }
+ ],
+ "rotations": [
+  {
+   "ts": 1797841343451,
+   "identity": "rpc-proxy",
+   "reason": "hyper error: operation was canceled"
+  },
+  {
+   "ts": 1797841373466,
+   "identity": "rpc-proxy",
+   "reason": "timeout after 30000ms"
+  },
+  {
+   "ts": 1797841542632,
+   "identity": "broadcast",
+   "reason": "timeout after 30000ms"
+  },
+  {
+   "ts": 1797841572647,
+   "identity": "broadcast",
+   "reason": "timeout after 30000ms"
+  },
+  {
+   "ts": 1797841630431,
+   "identity": "observer",
+   "reason": "timeout after 30000ms"
+  }
+ ],
+ "guard": [
+  "fetch",
+  "WebSocket",
+  "net.connect",
+  "net.Socket.connect",
+  "tls.connect",
+  "http.get",
+  "https.request",
+  "dns.lookup",
+  "dns.promises.resolve4",
+  "dgram.createSocket"
+ ],
+ "report": "# Umbra routing report\n\nGenerated 2026-12-21T08:27:51.595Z on BNB Smart Chain Testnet. Built automatically from Umbra's flow ledger (1113 recorded flows).\n\n## Summary\n\n- **Flows covered:** 9 kinds of outbound traffic sent through the Nym mixnet (160 requests).\n- **Clearnet exceptions:** 1. Nym's own bootstrap (directory lookup + entry gateway), which carries no application data.\n- **Bypass prevention:** all 10 direct-connection methods refused by the guard; 0 direct-connection attempts by application code blocked during the run.\n- **OS socket audit:** runtime process held 0 external connections (Get-NetTCPConnection (Windows)).\n- **Exit rotations:** 46 (fail-closed: retried on a new exit, never on clearnet).\n\n## 1. Network-flow coverage\n\n| Flow | What it reveals if sent in the clear | Destination(s) | Route | Requests via mixnet | OK |\n|---|---|---|---|---|---|\n| Balance / chain reads (JSON-RPC) | which addresses you own | bsc-megafuel-testnet.nodereal.io, bsc-testnet-rpc.publicnode.com, bsc-testnet.bnbchain.org | mixnet | 48 | 43/48 |\n| External wallet / agent via local RPC proxy | everything the wallet asks | bsc-testnet-rpc.publicnode.com | mixnet | 5 | 3/5 |\n| BNB/USD price (CoinGecko) | that a wallet is open, and when | api.coingecko.com | mixnet | 54 | 34/54 |\n| Gas estimate / gas price | the exact call you are about to make | bsc-testnet-rpc.publicnode.com, bsc-testnet.bnbchain.org | mixnet | 4 | 4/4 |\n| MegaFuel sponsorship check (pm_isSponsorable) | sender, recipient, call data before signing | bsc-megafuel-testnet.nodereal.io | mixnet | 4 | 2/4 |\n| Nonce lookup | that this address is about to send | bsc-testnet-rpc.publicnode.com, bsc-testnet.bnbchain.org | mixnet | 2 | 2/2 |\n| Transaction broadcast (eth_sendRawTransaction) | that this client sent this transaction | bsc-testnet-rpc.publicnode.com, bsc-testnet.bnbchain.org | mixnet | 4 | 2/4 |\n| Confirmation polling | interest in this tx hash, and timing | bsc-testnet-rpc.publicnode.com, bsc-testnet.bnbchain.org | mixnet | 3 | 2/3 |\n\n### Clearnet exceptions\n\n| Flow | Destination(s) | Why it cannot go through the mixnet |\n|---|---|---|\n| Nym bootstrap | Nym's directory and entry gateways (names removed from this public copy) | The tunnel has to find and connect to its entry gateway before the mixnet exists. The gateway sees your IP but only receives encrypted, fixed-size Sphinx packets; it does not learn destinations or contents. |\n| Local UI <-> Umbra runtime | 127.0.0.1 | Loopback; never leaves the machine. |\n\nComparison-mode (\"privacy off\") requests are listed separately below; they exist only to measure the difference and are never used as a fallback.\n\n## 2. IP check: what servers see\n\n| Path | IP seen by the echo service |\n|---|---|\n| Direct (clearnet control) | removed from this public copy |\n| Umbra identity `wallet:0xfdc71aa97da3778025358ced8dd9bccfd1b50cc4` (tunnel t46) | 89.58.14.29 |\n| Umbra identity `broadcast` (tunnel t2) | 159.195.150.134 |\n| Umbra identity `observer` (tunnel t3) | 85.17.180.121 |\n| Umbra identity `public` (tunnel t47) | 152.53.105.109 |\n\n- Every Umbra identity exits from an IP different from the user's: **yes**.\n- Distinct exit IPs across 4 identities: **4**. Separate identities mean the RPC cannot link a wallet's reads, its broadcast and the receipt watcher by IP.\n\n## 3. Bypass detection and prevention\n\n**a) In-process guard.** The Umbra runtime replaces every Node API that can open a connection or a DNS lookup. Each was then deliberately used to try to reach `api.ipify.org`:\n\n| Method | Result |\n|---|---|\n| `fetch` | refused |\n| `WebSocket` | refused |\n| `net.connect` | refused |\n| `net.Socket.connect` | refused |\n| `tls.connect` | refused |\n| `http.get` | refused |\n| `https.request` | refused |\n| `dns.lookup` | refused |\n| `dns.promises.resolve4` | refused |\n| `dgram.createSocket` | refused |\n\n**b) Process isolation.** The runtime (pid 7872) has no route to the internet. Only tunnel workers (pids 5968, 15232, 3836, 4384, 14520, 14352) open external connections, and they run only Nym's tunnel code.\n\n**c) OS-level socket audit** (Get-NetTCPConnection (Windows)). External TCP connections held by each process at report time:\n\n| Process | Listening | Established, external | Remote endpoints |\n|---|---|---|---|\n| runtime (7872) | 127.0.0.1:7077 | 0 | - |\n| tunnel worker (5968) | - | 1 | Nym entry gateway (address removed from this public copy) |\n| tunnel worker (15232) | - | 1 | Nym entry gateway (address removed from this public copy) |\n| tunnel worker (3836) | - | 1 | Nym entry gateway (address removed from this public copy) |\n| tunnel worker (4384) | - | 1 | Nym entry gateway (address removed from this public copy) |\n| tunnel worker (14520) | - | 1 | Nym entry gateway (address removed from this public copy) |\n| tunnel worker (14352) | - | 2 | Nym entry gateway (address removed from this public copy) |\n\n**Result: the runtime process holds no external connections.** Only tunnel workers connect out, and only to Nym entry gateways.\n\n**d) Fail-closed retries.** When a request times out or a server throttles a Nym exit, Umbra replaces the tunnel and retries on a new exit. After the last attempt it raises an error. It never retries on the normal internet.\n\n| Time | Identity | From -> to | Reason |\n|---|---|---|---|\n| 08:03:06 | public | t32 -> t33 | tunnel t30 closed: rotated: timeout after 30000ms |\n| 08:03:06 | public | t33 -> t34 | tunnel t31 is dead |\n| 08:05:06 | public | t34 -> t35 | tunnel t32 not ready after 120000ms |\n| 08:05:06 | public | t35 -> t36 | tunnel t33 not ready after 120000ms |\n| 08:09:52 | wallet:0xfdc71aa97da3778025358ced8dd9bccfd1b50cc4 | t8 -> t37 | hyper error: operation was canceled |\n| 08:10:22 | public | t36 -> t38 | timeout after 30000ms |\n| 08:10:22 | public | t38 -> t39 | tunnel t36 closed: rotated: timeout after 30000ms |\n| 08:10:23 | wallet:0xfdc71aa97da3778025358ced8dd9bccfd1b50cc4 | t37 -> t40 | timeout after 30000ms |\n| 08:10:23 | wallet:0xfdc71aa97da3778025358ced8dd9bccfd1b50cc4 | t40 -> t41 | tunnel t37 closed: rotated: timeout after 30000ms |\n| 08:10:23 | wallet:0xfdc71aa97da3778025358ced8dd9bccfd1b50cc4 | t41 -> t42 | tunnel t37 closed: rotated: timeout after 30000ms |\n| 08:11:52 | public | t39 -> t43 | tunnel t38 not ready after 120000ms |\n| 08:11:53 | public | t43 -> t44 | tunnel t39 closed: rotated: tunnel t38 not ready after 120000ms |\n| 08:12:23 | wallet:0xfdc71aa97da3778025358ced8dd9bccfd1b50cc4 | t42 -> t45 | tunnel t41 not ready after 120000ms |\n| 08:12:23 | wallet:0xfdc71aa97da3778025358ced8dd9bccfd1b50cc4 | t45 -> t46 | tunnel t42 closed: rotated: tunnel t41 not ready after 120000ms |\n| 08:13:12 | public | t44 -> t47 | timeout after 30000ms |\n| 08:22:23 | rpc-proxy | t5 -> t48 | hyper error: operation was canceled |\n| 08:22:53 | rpc-proxy | t48 -> t49 | timeout after 30000ms |\n| 08:25:42 | broadcast | t2 -> t50 | timeout after 30000ms |\n| 08:26:12 | broadcast | t50 -> t51 | timeout after 30000ms |\n| 08:27:10 | observer | t3 -> t52 | timeout after 30000ms |\n\n57 mixnet attempts failed and were retried or surfaced as errors; none were sent in the clear.\n\n## 4. Latency: mixnet vs. direct\n\n| Flow | Mixnet median | Mixnet p95 | Direct median | Direct p95 | Samples (mixnet / direct) |\n|---|---|---|---|---|---|\n| Balance / chain reads (JSON-RPC) | 1.22 s | 24.47 s | - | - | 43 / 0 |\n| External wallet / agent via local RPC proxy | 19.39 s | 37.35 s | - | - | 3 / 0 |\n| BNB/USD price (CoinGecko) | 2.18 s | 51.86 s | - | - | 34 / 0 |\n| Gas estimate / gas price | 1.35 s | 1.88 s | - | - | 4 / 0 |\n| MegaFuel sponsorship check (pm_isSponsorable) | 19.05 s | 19.05 s | - | - | 2 / 0 |\n| Nonce lookup | 14.07 s | 14.07 s | - | - | 2 / 0 |\n| Transaction broadcast (eth_sendRawTransaction) | 25.84 s | 25.84 s | - | - | 2 / 0 |\n| Confirmation polling | 10.01 s | 10.01 s | - | - | 2 / 0 |\n\nMixnet latency includes Sphinx mixing delays, the TLS handshake inside the tunnel and Nym exit selection. Direct measurements are from Umbra's comparison mode on the same machine.\n\n## 5. Limits (what Umbra does not hide)\n\n- **Onchain data.** Transactions are public once included. Umbra hides who sent them over the network, not what they contain.\n- **The entry gateway sees your IP** (but only encrypted packets). The exit sees destinations and TLS ciphertext, not contents.\n- **TLS fingerprint.** Nym's TLS stack is not a browser's; a server can tell a Nym client from Chrome (Nym docs).\n- **Account identifiers.** An API key or MegaFuel private policy identifies the account that owns it, whatever the IP.\n- **Small anonymity sets.** With few Nym users per exit, long-running patterns are easier to correlate.\n"
+}

@@ -2,3 +2,5 @@ node_modules/
 .umbra/
 reports/
 *.log
+site/dist/
+.vercel/

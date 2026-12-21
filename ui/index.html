@@ -281,8 +281,29 @@
             <div class="result" id="result" hidden></div>
           </form>
           <div class="panel journey" data-reveal>
-            <div class="panel-top"><span class="tag">EACH STEP</span><span class="hint" id="journeyHint">Seven steps. Without Umbra, each one would reveal something about you.</span></div>
-            <ol class="hops" id="steps"></ol>
+            <div class="panel-top"><span class="tag" id="jMode">EXAMPLE</span><button class="j-play" id="jPlay" type="button">Pause</button></div>
+            <div class="j-stage" id="jStage">
+              <div class="j-bubbles"><span class="j-bubble" id="jAsk"></span><span class="j-bubble right" id="jReply"></span></div>
+              <svg class="flow-svg j-svg" viewBox="0 0 640 200" role="img" aria-label="A message travels from your computer through five Nym computers to the company, and the answer comes back the same way.">
+                <g class="j-you" id="jYou" transform="translate(14,70)"><rect class="d-body" x="6" y="0" width="76" height="50" rx="6" /><rect class="d-screen" x="12" y="6" width="64" height="38" rx="3" /><path class="d-base" d="M0,56 H88 L82,62 H6 Z" /></g>
+                <path class="link j-link" id="jPath" d="M108,100 H534" />
+                <g class="j-nodes" id="jNodes"><g class="hop-node" data-x="176" transform="translate(176,100)"><circle class="hn-ring" r="10" /><circle class="hn-core" r="3.6" /></g><g class="hop-node" data-x="248" transform="translate(248,56)"><circle class="hn-ring" r="10" /><circle class="hn-core" r="3.6" /></g><g class="hop-node" data-x="320" transform="translate(320,144)"><circle class="hn-ring" r="10" /><circle class="hn-core" r="3.6" /></g><g class="hop-node" data-x="392" transform="translate(392,100)"><circle class="hn-ring" r="10" /><circle class="hn-core" r="3.6" /></g><g class="hop-node" data-x="464" transform="translate(464,100)"><circle class="hn-ring" r="10" /><circle class="hn-core" r="3.6" /></g></g>
+                <g class="j-server" id="jServerArt" transform="translate(540,56)"><rect class="s-body" width="80" height="88" rx="8" /><line class="s-row" x1="0" y1="29.3" x2="80" y2="29.3" /><line class="s-row" x1="0" y1="58.6" x2="80" y2="58.6" /><circle class="led" cx="15" cy="14.6" r="2.6" /><circle class="led" cx="15" cy="43.9" r="2.6" /><circle class="led" cx="15" cy="73.2" r="2.6" /></g>
+                <g id="jPacket" class="j-packet"><rect x="-13" y="-9" width="26" height="18" rx="3" /><path d="M-13,-7 L0,3 L13,-7" /></g>
+                <text class="lbl" x="58" y="186">YOU</text><text class="lbl j-nym" x="320" y="186">NYM NETWORK</text><text class="lbl" id="jServer" x="580" y="186">BNB CHAIN</text>
+              </svg>
+            </div>
+            <div class="j-caption">
+              <span class="mono micro" id="jNum">STEP 1 OF 7</span>
+              <h3 id="jTitle"></h3>
+              <p id="jText"></p>
+              <span class="mono j-detail" id="jDetail"></span>
+            </div>
+            <div class="j-sees" id="jSees">
+              <div id="jWithout"><span class="mono micro" id="jWithoutL"></span><p id="jWithoutT"></p></div>
+              <div id="jWith" class="good"><span class="mono micro" id="jWithL"></span><p id="jWithT"></p></div>
+            </div>
+            <div class="j-track" id="jTrack"></div>
           </div>
         </div>
       </div>
